@@ -1,0 +1,4 @@
+1. If you want to keep using pydub (needs ffmpeg)
+You must install ffmpeg at the OS level : sudo apt-get update && sudo apt-get install -y ffmpeg
+
+Excute the fast api:  uvicorn voiceagent(filename):app --reload

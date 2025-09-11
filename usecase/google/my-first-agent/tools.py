@@ -1,6 +1,12 @@
-from google.adk.tools import tool
+# from google.adk.tools import tool
+import os
+from dotenv import load_dotenv
+from google.cloud import storage, vision
+import fitz
 
-@tool
+load_dotenv()
+
+
 def process_document(bucket_name: str, file_paths: list[str]) -> dict:
     """
     Extracts text content from PDF documents in GCS using Cloud Vision.
@@ -24,7 +30,26 @@ def process_document(bucket_name: str, file_paths: list[str]) -> dict:
 
     return {"extracted_documents": all_texts}
 
+storage_client = storage.Client()
+vision_client = vision.ImageAnnotatorClient()
+
+# === Helper functions ===
+def download_file_bytes(bucket_name: str, file_path: str) -> bytes:
+    """Download file from GCS bucket as bytes"""
+    bucket = storage_client.bucket(bucket_name)
+    blob = bucket.blob(file_path)
+
+    if not blob.exists():
+        raise FileNotFoundError(f"{file_path} not found in {bucket_name}")
+
+    return blob.download_as_bytes()
+
 def extract_text_from_pdf(pdf_bytes: bytes) -> str:
+    """
+    Extract text from a PDF file (as bytes) using PyMuPDF + Cloud Vision API.
+    Each page is rendered as an image and sent to Vision for OCR.
+    """
+
     text = ""
     doc = fitz.open(stream=pdf_bytes, filetype="pdf")
 

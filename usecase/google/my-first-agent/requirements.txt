@@ -1,0 +1,7 @@
+google-adk
+google-cloud-storage 
+google-cloud-vision 
+google-cloud-speech
+pymupdf 
+pydub
+fastapi
